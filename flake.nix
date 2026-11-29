@@ -1,12 +1,10 @@
 {
+  description = "NixOS configuration for And-Z13 (ThinkPad Z13)";
+
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
-    darwin = {
-      url = "github:lnl7/nix-darwin/nix-darwin-26.05";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -15,36 +13,21 @@
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    home-manager-unstable = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-    jovian = {
-      url = "github:Jovian-Experiments/Jovian-NixOS";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-    llm-agents.url = "github:numtide/llm-agents.nix";
-    nixie.url = "github:khuedoan/nixie";
-  };
-
-  nixConfig = {
-    extra-substituters = [ "https://cache.numtide.com" ];
-    extra-trusted-public-keys = [ "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=" ];
   };
 
   outputs =
     inputs@{
       nixpkgs,
       nixpkgs-unstable,
-      darwin,
-      disko,
       nixos-hardware,
+      disko,
       home-manager,
-      home-manager-unstable,
-      nixie,
       ...
     }:
     let
+      # Overlay: exposes `pkgs.unstable.<pkg>` and `pkgs.unofficial.<pkg>`.
+      # NOTE: keep until we verify no module uses them, then remove
+      # nixpkgs-unstable and this overlay together.
       packageOverlay =
         final: prev:
         let
@@ -55,8 +38,7 @@
             inherit system;
             config = prev.config;
           };
-
-          unofficial = inputs.llm-agents.packages.${system} // import ./pkgs { pkgs = final; };
+          unofficial = import ./pkgs { pkgs = final; };
         };
 
       baseModules = [
@@ -66,6 +48,7 @@
         }
       ];
 
+      # Simplified: Linux-only host builder
       mkHost =
         {
           host,
@@ -74,28 +57,19 @@
           homeManagerSource ? home-manager,
           extraModules ? [ ],
         }:
-        let
-          platform = nixpkgsSource.lib.systems.elaborate system;
-          builder = if platform.isDarwin then darwin.lib.darwinSystem else nixpkgsSource.lib.nixosSystem;
-          systemModules =
-            if platform.isDarwin then
-              [
-                homeManagerSource.darwinModules.home-manager
-              ]
-            else
-              [
-                disko.nixosModules.disko
-                homeManagerSource.nixosModules.home-manager
-              ];
-        in
-        builder {
+        nixpkgsSource.lib.nixosSystem {
           inherit system;
           specialArgs = {
-            inherit inputs platform;
+            inherit inputs;
+            # Used by base/default.nix (imports ./linux.nix or ./darwin.nix)
+            platform = nixpkgsSource.lib.systems.elaborate system;
           };
           modules =
             baseModules
-            ++ systemModules
+            ++ [
+              disko.nixosModules.disko
+              homeManagerSource.nixosModules.home-manager
+            ]
             ++ extraModules
             ++ [
               {
@@ -107,59 +81,13 @@
     in
     {
       nixosConfigurations = {
-        installer = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          modules = [
-            nixie.nixosModules.nixie-agent
-            ./hosts/installer.nix
-          ];
-        };
-        ryzentower = mkHost {
-          host = "ryzentower";
-          system = "x86_64-linux";
-          nixpkgsSource = nixpkgs-unstable;
-          homeManagerSource = home-manager-unstable;
-        };
-        thinkpadz13 = mkHost {
-          host = "thinkpadz13";
+        And-Z13 = mkHost {
+          host = "And-Z13";
           system = "x86_64-linux";
           extraModules = [
             nixos-hardware.nixosModules.lenovo-thinkpad-z13-gen1
           ];
         };
-        codeserver = mkHost {
-          host = "codeserver";
-          system = "x86_64-linux";
-        };
-        codeserver2 = mkHost {
-          host = "codeserver2";
-          system = "aarch64-linux";
-        };
       };
-
-      darwinConfigurations = {
-        "MacBookPro" = mkHost {
-          host = "MacBookPro";
-          system = "aarch64-darwin";
-        };
-        "AS-GXL19NXYYQ" = mkHost {
-          host = "AS-GXL19NXYYQ";
-          system = "aarch64-darwin";
-        };
-        macos-test = mkHost {
-          host = "macos-test";
-          system = "aarch64-darwin";
-        };
-      };
-
-      devShells.x86_64-linux.default =
-        with nixpkgs.legacyPackages.x86_64-linux;
-        mkShell {
-          packages = [
-            gnumake
-            nixie.packages.x86_64-linux.default
-            nixos-anywhere
-          ];
-        };
     };
 }
