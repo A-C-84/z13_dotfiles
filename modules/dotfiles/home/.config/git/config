@@ -1,6 +1,21 @@
+# git configuration — reviewed.
+#
+# Changes vs upstream:
+#  - [user]: TO FILL IN YOURSELF (upstream author's identity removed —
+#    these name/email end up in every commit you make)
+#  - [include] path = ./work REMOVED (upstream separated work vs personal
+#    git identity; the file wasn't even present in the repo. Re-add if
+#    you ever need split identities)
+#  - [credential] helper = store KEPT for now (stores the GitHub token
+#    in plaintext ~/.git-credentials; works out-of-the-box. NOTE: if/when
+#    key-based SSH auth for Git is adopted, this can be removed)
+#  - Everything else unchanged (all sensible quality-of-life settings)
+
 [user]
-	name = Khue Doan
-	email = mail@khuedoan.com
+	# TODO: fill in your name and email before committing anything
+	name = A C
+	email = acorrias@mailfence.com
+
 [init]
 	defaultBranch = master
 [diff]
@@ -33,6 +48,3 @@
 	autocorrect = prompt
 [credential]
 	helper = store
-
-[include]
-	path = ./work
