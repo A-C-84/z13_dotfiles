@@ -1,6 +1,23 @@
+# shell aliases — reviewed.
+#
+# Changes vs upstream:
+#  - `v='nvim'`  -> `n='nano'` (editor switched to nano)
+#  - `officetopdf` (libreoffice) REMOVED — LibreOffice not installed;
+#    OnlyOffice will be added in modules/gui instead
+#  - `kc='kubectx'` REMOVED — kubernetes tools removed
+#  - `calc` fixed: `python` -> `python3` (NixOS ships `python3` as the
+#    binary name; NOTE FOR FUTURE: if a later change/alias re-introduces
+#    a bare `python` command, this line could legitimately become
+#    `python` again — the current spelling just matches reality)
+#  - kept: ls/git/tmux/less/diff/gplv3/mgs/ns aliases (all verified
+#    against the packages we actually install)
+
 # ls
 alias l='ls -Flh'
 alias ll='ls -Flha'
+
+# editor
+alias n='nano'
 
 # git
 alias g='git'
@@ -30,20 +47,11 @@ alias less='less --RAW-CONTROL-CHARS'
 # diff
 alias diff='git diff --no-index'
 
-# coding
-alias v='nvim'
-
-# convert to PDF
-alias officetopdf='libreoffice --headless --convert-to pdf'
-
 # calculator
-alias calc='python -i -c "from math import *"'
+alias calc='python3 -i -c "from math import *"'
 
 # get GPLv3
 alias gplv3='curl "https://www.gnu.org/licenses/gpl-3.0.md" > LICENSE.md'
-
-# kubectl
-alias kc='kubectx'
 
 # nix
 alias ns='nix-shell --log-format bar --command "${SHELL}" --packages'
