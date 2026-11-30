@@ -4,7 +4,6 @@ let
   username = config.primaryUser.username;
 in
 
-{
   disko.devices = {
     disk = {
       main = {
@@ -26,8 +25,27 @@ in
                 mountOptions = [ "umask=0077" ];
               };
             };
+            # DUAL BOOT: original upstream partition took the whole disk.
+            # Commented, not deleted, for reference:
+            #
+            # root = {
+            #   size = "100%";
+            #   content = {
+            #     type = "filesystem";
+            #     format = "ext4";
+            #     mountpoint = "/";
+            #   };
+            # };
+            #
+            # Current version: half of the disk for NixOS; the remaining
+            # ~50% is intentionally left unallocated so the Windows
+            # installer can create its own partitions (MSR, recovery, C:)
+            # in that free space. Notes:
+            #  - The 1G ESP stays FIRST and will be SHARED with Windows
+            #    (its files land in /boot/EFI/Microsoft/... after install)
+            #  - "%" sizes are relative to the whole disk
             root = {
-              size = "100%";
+              size = "50%";
               content = {
                 type = "filesystem";
                 format = "ext4";
@@ -39,7 +57,6 @@ in
       };
     };
   };
-
   boot = {
     loader = {
       systemd-boot.enable = true;
