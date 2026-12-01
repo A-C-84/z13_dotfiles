@@ -1,0 +1,12 @@
+// Hardware-specific output configuration (ThinkPad Z13 Gen 1).
+// Recreated: the file referenced by `include "config.d/hardware.kdl"`
+// in config.kdl was missing from this fork.
+//
+// Scale 1.333x for the built-in HiDPI panel (matches the commented
+// sway snippet in hosts/And-Z13.nix). External monitors: add an
+// output block each, or remove scale (defaults to 1) — find names
+// with `niri msg outputs`.
+
+output "eDP-1" {
+    scale 1.33333
+}
