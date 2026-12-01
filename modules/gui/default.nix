@@ -15,16 +15,10 @@
     nerd-fonts.symbols-only
   ];
 
-  home-manager.users.${config.primaryUser.username} =
-    { config, ... }:
-    {
-      services.git-sync = {
-        enable = true;
-        repositories.notes = {
-          path = "${config.home.homeDirectory}/Projects/notes";
-          uri = "git@github.com:khuedoan/notes.git";
-          interval = 300;
-        };
-      };
-    };
+  # Rimozione di services.git-sync (sincronizzazione automatica di
+  # ~/Projects/notes verso git@github.com:khuedoan/notes.git ogni 300s).
+  # Con questa modifica non resta alcuna configurazione Home Manager
+  # per l'utente, quindi anche il blocco home-manager.users.* è stato
+  # tolto; se in futuro aggiungi altri servizi utente, riaggiungi
+  # home-manager.users.${config.primaryUser.username} a questo punto.
 }
