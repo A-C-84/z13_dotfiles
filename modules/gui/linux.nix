@@ -95,7 +95,7 @@
       packages = [
         # Browser / office (user's choices: Zen instead of Brave,
         # OnlyOffice instead of LibreOffice)
-        pkgs.unstable.zen-browser
+        # pkgs.unstable.zen-browser
         pkgs.unstable.onlyoffice-desktopeditors
 
         # Desktop apps
