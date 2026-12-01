@@ -1,3 +1,0 @@
-#!/bin/sh
-
-ollama run hf.co/qingy2024/GRMR-V3-G4B-GGUF
