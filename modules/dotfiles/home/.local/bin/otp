@@ -2,10 +2,10 @@
 
 set -euo pipefail
 
-cd ~/.password-store
+# Pick a Bitwarden entry with a TOTP code and copy the current code
+# to the clipboard. Rewritten for rbw (upstream used `pass`, which we
+# removed — Bitwarden/rbw is our password manager).
 
-find . -type f -name '*.gpg' \
-| sed 's|^\./||; s|\.gpg$||' \
-| tac \
-| ${MENU:-fzf} \
-| xargs pass otp --clip
+entry=$(rbw list | sort | tac | ${MENU:-fzf})
+
+rbw code "$entry" | wl-copy
