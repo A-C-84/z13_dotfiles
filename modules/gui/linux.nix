@@ -11,21 +11,26 @@
       type = "fcitx5";
       fcitx5 = {
         waylandFrontend = true;
-        addons = with pkgs; [
-          fcitx5-bamboo
-        ];
+        # MODIFICA: rimosso fcitx5-bamboo (metodo di input vietnamita),
+        # non più necessario ora che servono solo tastiere italiane e inglesi.
         settings = {
           inputMethod = {
             "Groups/0" = {
               "Name" = "Default";
-              "Default Layout" = "us";
-              "DefaultIM" = "keyboard-us";
+              # MODIFICA: layout predefinito passato da "us" a "it"
+              # (tastiera italiana come principale).
+              "Default Layout" = "it";
+              # MODIFICA: metodo predefinito passato da "keyboard-us" a "keyboard-it".
+              "DefaultIM" = "keyboard-it";
             };
+            # MODIFICA: primo elemento del gruppo ora è la tastiera italiana.
             "Groups/0/Items/0" = {
-              "Name" = "keyboard-us";
+              "Name" = "keyboard-it";
             };
+            # MODIFICA: secondo elemento ora è la tastiera inglese (US),
+            # che sostituisce bamboo come metodo secondario.
             "Groups/0/Items/1" = {
-              "Name" = "bamboo";
+              "Name" = "keyboard-us";
             };
           };
           globalOptions = {
@@ -37,13 +42,8 @@
               "0" = "Control+Shift+space";
             };
           };
-          addons = {
-            bamboo = {
-              globalSection = {
-                InputMethod = "Telex 2";
-              };
-            };
-          };
+          # MODIFICA: rimossa la sezione addons.bamboo
+          # (InputMethod = "Telex 2"), legata al metodo vietnamito.
         };
       };
     };
@@ -51,9 +51,8 @@
 
   programs = {
     dconf.enable = true;
-    virt-manager = {
-      enable = true;
-    };
+    # MODIFICA: rimosso programs.virt-manager, lo stack delle
+    # macchine virtuali non serve più.
     gpu-screen-recorder.enable = true;
   };
 
@@ -72,18 +71,20 @@
     };
   };
 
-  virtualisation = {
-    libvirtd = {
-      enable = true;
-    };
-  };
+  # MODIFICA: rimosso virtualisation.libvirtd, insieme a virt-manager
+  # completa la rimozione dello stack per le macchine virtuali.
 
   home-manager.users.${config.primaryUser.username} = {
     home = {
       packages = [
-        pkgs.unstable.brave
+        # MODIFICA: Brave sostituito con Zen Browser.
+        pkgs.unstable.zen-browser
         pkgs.unstable.gnome-sound-recorder
-        pkgs.unstable.kdePackages.kdeconnect-kde
+        # MODIFICA: rimosso kdeconnect-kde (integrazione con il telefono).
+        # MODIFICA: aggiunti LocalSend (condivisione file in rete locale)
+        # e Mailspring (client di posta).
+        pkgs.localsend
+        pkgs.mailspring
         pkgs.libnotify
         pkgs.mpv
         pkgs.unstable.onlyoffice-desktopeditors
