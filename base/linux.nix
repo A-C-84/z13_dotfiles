@@ -277,7 +277,7 @@ in
   # Before changing this value read the documentation for this option
   # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
   # DO NOT bump this value when updating NixOS later.
-  system.stateVersion = "23.05"; # Did you read the comment?
+  system.stateVersion = "26.05"; # Did you read the comment?
 
   # DONE sector: adapted.
   #  - Groups CLEANED: "podman" removed (group no longer exists without
@@ -314,7 +314,7 @@ in
   };
 
   home-manager.users.${username} = {
-    home.stateVersion = "23.05"; # same rule as system.stateVersion: set
+    home.stateVersion = "26.05"; # same rule as system.stateVersion: set
     # at first install, never bump afterwards.
     services.ssh-tpm-agent.enable = true; # TPM-backed SSH agent (decided
     # keep; dormant until key-based SSH auth is adopted — see security
